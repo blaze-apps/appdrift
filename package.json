@@ -1,0 +1,57 @@
+{
+  "name": "appdrift-mcp",
+  "version": "0.2.1",
+  "description": "Read AppDrift keyword observations and prepare reviewable listing drafts with MCP. AI actions consume AppDrift tokens.",
+  "type": "module",
+  "bin": {
+    "appdrift-mcp": "index.js"
+  },
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "index.js",
+    "api.js",
+    "tools.js",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "npm-shrinkwrap.json"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "aso",
+    "app-store-optimization",
+    "appdrift",
+    "claude",
+    "keyword-research"
+  ],
+  "homepage": "https://appdrift.co/docs/mcp",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "ajv": "^8.17.1"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify:package": "node scripts/verify-package.mjs"
+  },
+  "mcpName": "io.github.blaze-apps/appdrift",
+  "author": {
+    "name": "AppDrift",
+    "url": "https://appdrift.co"
+  },
+  "bugs": {
+    "url": "https://appdrift.co/contact"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blaze-apps/appdrift.git"
+  }
+}
