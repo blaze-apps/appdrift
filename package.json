@@ -1,7 +1,7 @@
 {
   "name": "appdrift-mcp",
-  "version": "0.2.1",
-  "description": "Read AppDrift keyword observations and prepare reviewable listing drafts with MCP. AI actions consume AppDrift tokens.",
+  "version": "0.4.0",
+  "description": "App Store and Google Play lookups for MCP clients: keyword ranks, autocomplete, listing scores. Free without a key; an AppDrift key adds account tools and token-priced AI drafts.",
   "type": "module",
   "bin": {
     "appdrift-mcp": "index.js"

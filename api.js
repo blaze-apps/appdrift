@@ -2,11 +2,15 @@
 export class PublicError extends Error {}
 
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+export const VERSION = "0.4.0";
+export const KEY_REQUIRED = "This tool needs an AppDrift account. Set APPDRIFT_API_KEY (create one at https://appdrift.co/dashboard/developers); the free tools work without it.";
 
+// Without a key the client is keyless: it sends no credentials and reaches only
+// the public, rate-limited store lookups under /public/.
 export function createApiClient(env) {
-  const key = env.APPDRIFT_API_KEY?.trim();
-  if (!key || /[\r\n]/.test(key)) {
-    throw new PublicError("APPDRIFT_API_KEY is required. Create one at https://appdrift.co/dashboard/developers");
+  const key = env.APPDRIFT_API_KEY?.trim() || "";
+  if (/[\r\n]/.test(key)) {
+    throw new PublicError("APPDRIFT_API_KEY must be a single line. Create one at https://appdrift.co/dashboard/developers");
   }
   let base;
   try {
@@ -23,7 +27,8 @@ export function createApiClient(env) {
     throw new PublicError("APPDRIFT_REQUEST_TIMEOUT_MS must be an integer from 1000 to 120000.");
   }
   const apiBase = base.href.replace(/\/+$/, "");
-  return async (path, init = {}) => {
+  const call = async (path, init = {}) => {
+    if (!key && !path.startsWith("/public/")) throw new PublicError(KEY_REQUIRED);
     const mutation = init.method === "POST";
     const uncertain = mutation ? " The action may have completed; check your token balance or draft before retrying." : " Try again later.";
     try {
@@ -32,8 +37,9 @@ export function createApiClient(env) {
         redirect: "error",
         signal: AbortSignal.timeout(timeoutMs),
         headers: {
-          Authorization: `Bearer ${key}`,
+          ...(key ? { Authorization: `Bearer ${key}` } : {}),
           Accept: "application/json",
+          "User-Agent": `appdrift-mcp/${VERSION}`,
           ...(init.body ? { "Content-Type": "application/json" } : {}),
         },
       });
@@ -70,7 +76,9 @@ export function createApiClient(env) {
           403: "This account does not have access to the requested action.",
           404: "The requested app or resource is unavailable to this account.",
           409: body?.error === "NO_DRAFT_VERSION" ? "Create an editable draft in AppDrift before applying fields." : "The action conflicts with the current resource state.",
-          429: "The API rate limit was reached. Wait before retrying.",
+          429: path.startsWith("/public/")
+            ? "The free lookup budget for this network is used up (about 20 lookups per 15 minutes, 15 an hour for competitor_keywords). Wait before retrying."
+            : "The API rate limit was reached. Wait before retrying.",
         };
         throw new PublicError(messages[response.status] || `The API could not complete the request (HTTP ${response.status}).${uncertain}`);
       }
@@ -86,4 +94,6 @@ export function createApiClient(env) {
       throw new PublicError(`The API could not be reached securely.${uncertain}`);
     }
   };
+  call.keyless = !key;
+  return call;
 }

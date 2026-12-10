@@ -80,7 +80,7 @@ try {
   npxTransport.stderr.on("data", chunk => { npxStderr += chunk; });
   try {
     await npxClient.connect(npxTransport, { timeout: 120000 });
-    assert.equal((await npxClient.listTools()).tools.length, 10);
+    assert.equal((await npxClient.listTools()).tools.length, 16);
     const result = await npxClient.callTool({ name: "account_status" });
     assert.notEqual(result.isError, true);
     assert.equal(JSON.parse(result.content[0].text).plan, "verification fixture");

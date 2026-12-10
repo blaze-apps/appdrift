@@ -1,12 +1,27 @@
 # AppDrift MCP Server
 
-Read your AppDrift keyword observations, account apps and action plan from Claude Desktop, Cursor or another MCP client. Generate or translate listing copy, review the result, and apply accepted fields to an editable AppDrift draft. These tools do not publish to Apple or Google.
+App Store and Google Play lookups for Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
 
-This package is a small local **stdio** client for the [AppDrift REST API](https://appdrift.co/docs/mcp). It requires **Node.js 22 or later** and an AppDrift API key. API access is available on eligible paid plans. Eligible first subscriptions have a seven-day trial with a card; the trial adds no tokens. [Current plans and token allowances](https://appdrift.co/pricing).
+This package is a small local **stdio** client for the [AppDrift API](https://appdrift.co/docs/mcp). It requires **Node.js 22 or later**.
 
 ## Install
 
-Add AppDrift to your MCP client's configuration (Claude Desktop, Cursor or another MCP client):
+Free lookups, no account and no key:
+
+```json
+{
+  "mcpServers": {
+    "appdrift": {
+      "command": "npx",
+      "args": ["-y", "appdrift-mcp"]
+    }
+  }
+}
+```
+
+Restart the client and ask, for example, "find my app on the App Store and check where it ranks for three keywords I should care about". The free lookups are live store searches behind a shared public budget: about 20 lookups per 15 minutes per network, and 15 an hour for `competitor_keywords`.
+
+With an account, add your key:
 
 ```json
 {
@@ -20,22 +35,37 @@ Add AppDrift to your MCP client's configuration (Claude Desktop, Cursor or anoth
 }
 ```
 
-1. Create a key in the [Developers dashboard](https://appdrift.co/dashboard/developers).
+1. Create a key in the [Developers dashboard](https://appdrift.co/dashboard/developers). API access is available on eligible paid plans. Eligible first subscriptions have a seven-day trial with a card; the trial adds no tokens. [Current plans and token packs](https://appdrift.co/pricing).
 2. Replace the placeholder in your client's local MCP configuration. Keep the key out of shared configuration and source control.
 3. Restart the client. Ask it to call `account_status`, then `list_apps`. These calls consume no AI tokens.
-4. Choose the returned app ID before asking for its tracked keywords. Review proposed text before allowing a paid action or a saved-draft change.
+4. Choose the returned app UUID before asking for its tracked keywords. Review proposed text before allowing a paid action or a saved-draft change.
 
 On the first run, `npx` downloads the package and its dependencies. If the client cannot find `npx`, use its absolute local executable path.
 
-**Without the npm registry:** AppDrift also hosts the same wrapper as a versioned archive. Use `https://appdrift.co/downloads/appdrift-mcp-0.2.0.tgz` in `args` in place of `appdrift-mcp`, and check it against its [SHA-256 checksum](https://appdrift.co/downloads/appdrift-mcp-0.2.0.tgz.sha256). The archive includes the complete wrapper source and MIT license. `server.json` prepares the official MCP registry entry, which is not published yet.
+**Without the npm registry:** AppDrift also hosts this version as an archive. Use `https://appdrift.co/downloads/appdrift-mcp-0.4.0.tgz` in `args` in place of `appdrift-mcp`, and check it against its [SHA-256 checksum](https://appdrift.co/downloads/appdrift-mcp-0.4.0.tgz.sha256). The archive includes the complete wrapper; `npx` still downloads its two runtime dependencies from the npm registry.
+
+## App identifiers
+
+Version 0.4.0 uses the UUID returned by `list_apps` for all account app tools. Upgrade older clients and restart them before calling these tools; numeric AppDrift app IDs are no longer accepted. Existing apps, saved drafts and keywords are retained. Public store IDs used by the free lookup tools keep their existing format.
 
 ## Tools and costs
 
-**No additional AI tokens:** API access still requires an eligible account plan.
+**Free, no key:** live store lookups. They read public store data only, never an account.
 
 | Tool | Result |
 | --- | --- |
-| `keyword_difficulty` | Legacy competitor-based difficulty/popularity heuristics. These are not measured keyword demand or ranking probability. Store collection can fail or be incomplete. |
+| `find_app` | Up to five apps matching a name, with the store id the other lookups take. |
+| `check_keyword_rank` | Where one app ranks today for one keyword in one storefront. The App Store is read about 200 results deep and Google Play about 30; below that the rank is unknown, not zero. |
+| `keyword_suggestions` | The store's own search autocomplete for a seed term. No search-volume figure exists and none is invented. |
+| `keyword_difficulty` | Competitor-based difficulty/popularity heuristics. These are not measured keyword demand or ranking probability. Store collection can fail or be incomplete. |
+| `listing_score` | A 0–100 listing-quality heuristic with tips per part. The App Store's subtitle and keyword field are not public and are left out. Not a store ranking. |
+| `check_app_name` | Exact and close matches for a candidate name in one storefront. No trademark check. |
+| `competitor_keywords` | Up to 12 likely keywords for an app, each tested with a live search. A sample, never the full list of keywords an app ranks for. |
+
+**With a key, no additional AI tokens:** API access requires an eligible account plan.
+
+| Tool | Result |
+| --- | --- |
 | `list_apps` | Apps connected to the account, including the ID used by app-scoped tools. |
 | `app_keywords` | Tracked keywords and latest observed ranks for the selected app. |
 | `app_opportunities` | Tracked keywords ranked 11–30, ordered by the legacy difficulty heuristic; candidates to review, not predicted gains. |
@@ -51,15 +81,15 @@ On the first run, `npx` downloads the package and its dependencies. If the clien
 | `generate_metadata` | 1 per short field; 2 per long field | Listing fields generated from the app brief. |
 | `translate_metadata` | Per language: 1 normally; 3 for `description`; 5 for `full_description` | One field translated into 1–15 distinct locales. |
 
-Paid operations and `apply_optimization` are advertised as writes to MCP clients. A timeout or lost response **does not prove that the server stopped processing or charged nothing**. Check the account and draft before retrying. The client sends your API key and supplied listing text to the configured AppDrift API; AI requests may use the account's configured AI provider.
+Paid operations and `apply_optimization` are advertised as writes to MCP clients. A timeout or lost response **does not prove that the server stopped processing or charged nothing**. Check the account and draft before retrying. Free lookups send the app id, keyword or name you ask about and no credentials. With a key, the client sends your API key and supplied listing text to the configured AppDrift API; AI requests may use the account's configured AI provider.
 
-The legacy `keyword_difficulty` tool is separate from the experimental Keyword analyzer. Its scores do not predict rank, traffic or download gains.
+The `keyword_difficulty` tool is separate from the experimental Keyword analyzer. Its scores do not predict rank, traffic or download gains. Without a key it reads the public checker; with a key, the account API.
 
 ## Configuration
 
 | Environment variable | Required | Default |
 | --- | --- | --- |
-| `APPDRIFT_API_KEY` | Yes | Create it in the Developers dashboard. |
+| `APPDRIFT_API_KEY` | No | None: the free lookups run. Create a key in the Developers dashboard for account and AI tools. |
 | `APPDRIFT_API_BASE` | No | AppDrift production API. Change only to an endpoint you trust with the key and listing text. HTTPS required; HTTP permitted only for loopback development. |
 | `APPDRIFT_REQUEST_TIMEOUT_MS` | No | `90000`; permitted range `1000`–`120000`. |
 
@@ -67,7 +97,9 @@ The client rejects redirects, bounds response size, validates tool inputs before
 
 ## Troubleshooting
 
-- **No tools:** confirm Node 22+, `npx` availability and a nonempty `APPDRIFT_API_KEY`. MCP protocol messages use stdout; startup errors use stderr.
+- **No tools:** confirm Node 22+ and `npx` availability. MCP protocol messages use stdout; startup errors use stderr.
+- **Only seven tools:** no `APPDRIFT_API_KEY` reached the server, so it runs the free lookups. Set the key in the client's `env` and restart it.
+- **"The free lookup budget for this network is used up":** the public lookups are rate limited per network. Wait a few minutes.
 - **Invalid or revoked key:** create or select an active key in Developers and update the local config.
 - **Insufficient tokens:** inspect `account_status` and current [token options](https://appdrift.co/pricing). A trial itself adds no tokens.
 - **No editable draft:** create the app's draft in AppDrift, then apply only the fields you reviewed.

@@ -1,3 +1,4 @@
+const appUuid = '11111111-1111-4111-8111-111111111111';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -11,7 +12,7 @@ async function fixture(t, responder = null, extra = {}) {
   const requests = [];
   const http = createServer(async (req, res) => {
     const chunks = []; for await (const chunk of req) chunks.push(chunk);
-    const call = { method: req.method, url: req.url, auth: req.headers.authorization, body: chunks.length ? JSON.parse(Buffer.concat(chunks)) : null };
+    const call = { method: req.method, url: req.url, auth: req.headers.authorization, agent: req.headers['user-agent'], body: chunks.length ? JSON.parse(Buffer.concat(chunks)) : null };
     requests.push(call);
     if (responder) return responder(req, res, call);
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -29,12 +30,12 @@ async function fixture(t, responder = null, extra = {}) {
 const calls = [
   ['keyword_difficulty', { keyword: 'habit & focus', platform: 'android', country: 'de' }, 'GET', '/v1/keyword-difficulty?keyword=habit+%26+focus&platform=android&country=de'],
   ['list_apps', {}, 'GET', '/v1/apps'],
-  ['app_keywords', { app_id: 12 }, 'GET', '/v1/apps/12/keywords'],
-  ['app_opportunities', { app_id: 12 }, 'GET', '/v1/apps/12/opportunities'],
+  ['app_keywords', { app_id: appUuid }, 'GET', '/v1/apps/11111111-1111-4111-8111-111111111111/keywords'],
+  ['app_opportunities', { app_id: appUuid }, 'GET', '/v1/apps/11111111-1111-4111-8111-111111111111/opportunities'],
   ['action_plan', {}, 'GET', '/v1/action-plan'],
   ['account_status', {}, 'GET', '/v1/me'],
-  ['optimize_for_keyword', { app_id: 12, keyword: 'habit tracker', country: 'us' }, 'POST', '/v1/apps/12/optimize'],
-  ['apply_optimization', { app_id: 12, fields: { subtitle: 'Build a daily habit' } }, 'POST', '/v1/apps/12/optimize/apply'],
+  ['optimize_for_keyword', { app_id: appUuid, keyword: 'habit tracker', country: 'us' }, 'POST', '/v1/apps/11111111-1111-4111-8111-111111111111/optimize'],
+  ['apply_optimization', { app_id: appUuid, fields: { subtitle: 'Build a daily habit' } }, 'POST', '/v1/apps/11111111-1111-4111-8111-111111111111/optimize/apply'],
   ['generate_metadata', { app_name: 'Habit', app_description: 'A daily habit tracker with personal reminders.', fields: ['subtitle'] }, 'POST', '/v1/generate-metadata'],
   ['translate_metadata', { field: 'subtitle', text: 'Build a daily habit', target_languages: ['de-DE', 'ja'] }, 'POST', '/v1/translate'],
 ];
@@ -50,7 +51,7 @@ for (const [name, args, method, url] of calls) test(`real stdio ${name} forwards
 
 test('advertised tools distinguish reads, paid actions and draft overwrite', async t => {
   const { client } = await fixture(t); const { tools } = await client.listTools();
-  assert.equal(tools.length, 10);
+  assert.equal(tools.length, 16);
   assert.equal(tools.find(x => x.name === 'account_status').annotations.readOnlyHint, true);
   assert.equal(tools.find(x => x.name === 'generate_metadata').annotations.readOnlyHint, false);
   assert.equal(tools.find(x => x.name === 'apply_optimization').annotations.destructiveHint, true);
@@ -61,10 +62,12 @@ test('bad inputs never reach the API or spend tokens', async t => {
   const { client, requests } = await fixture(t);
   const invalid = [
     ['app_keywords', { app_id: '../other' }], ['app_keywords', { app_id: -1 }],
+    ['app_keywords', { app_id: 18 }], ['app_keywords', { app_id: '18' }],
+    ['app_keywords', { app_id: '11111111-1111-1111-8111-111111111111' }],
     ['keyword_difficulty', { keyword: 'ab', platform: 'other' }],
     ['keyword_difficulty', { keyword: 'ab', country: 'usa' }],
-    ['apply_optimization', { app_id: 2, fields: {} }], ['apply_optimization', { app_id: 2, fields: { rogue: 'value' } }],
-    ['apply_optimization', { app_id: 2, fields: { title: 'x'.repeat(31) } }],
+    ['apply_optimization', { app_id: appUuid, fields: {} }], ['apply_optimization', { app_id: appUuid, fields: { rogue: 'value' } }],
+    ['apply_optimization', { app_id: appUuid, fields: { title: 'x'.repeat(31) } }],
     ['generate_metadata', { app_name: 'Habit', app_description: 'short' }],
     ['generate_metadata', { app_name: 'Habit', app_description: 'A daily habit tracker with reminders.', platform: 'android', fields: ['subtitle'] }],
     ['generate_metadata', { app_name: 'x'.repeat(31), app_description: 'A daily habit tracker with reminders.' }],
@@ -80,7 +83,7 @@ test('bad inputs never reach the API or spend tokens', async t => {
 
 test('provider error details and credentials never reach clients', async t => {
   const { client } = await fixture(t, (_req, res) => { res.writeHead(500); res.end(JSON.stringify({ error: secret, message: 'private prompt and provider detail' })); });
-  const result = await client.callTool({ name: 'optimize_for_keyword', arguments: { app_id: 1, keyword: 'habit' } });
+  const result = await client.callTool({ name: 'optimize_for_keyword', arguments: { app_id: appUuid, keyword: 'habit' } });
   assert.equal(result.isError, true); assert.match(result.content[0].text, /may have completed/); assert.doesNotMatch(result.content[0].text, /ad_live_|private prompt/);
 });
 
@@ -99,7 +102,7 @@ test('remote redirects are not followed with account credentials', async t => {
 
 test('timeout is bounded and a paid action is never retried automatically', async t => {
   const { client, requests } = await fixture(t, () => {}, { APPDRIFT_REQUEST_TIMEOUT_MS: '1000' });
-  const start = Date.now(); const result = await client.callTool({ name: 'optimize_for_keyword', arguments: { app_id: 1, keyword: 'habit' } });
+  const start = Date.now(); const result = await client.callTool({ name: 'optimize_for_keyword', arguments: { app_id: appUuid, keyword: 'habit' } });
   assert.equal(result.isError, true); assert.match(result.content[0].text, /timed out/); assert.match(result.content[0].text, /may have completed/); assert.equal(requests.length, 1); assert.ok(Date.now() - start < 5000);
 });
 
@@ -110,6 +113,61 @@ test('oversized responses are rejected without unbounded buffering', async t => 
 
 test('missing draft returns an actionable message without raw backend content', async t => {
   const { client } = await fixture(t, (_req, res) => { res.writeHead(409); res.end(JSON.stringify({ error: 'NO_DRAFT_VERSION', message: secret })); });
-  const result = await client.callTool({ name: 'apply_optimization', arguments: { app_id: 1, fields: { title: 'Habit' } } });
+  const result = await client.callTool({ name: 'apply_optimization', arguments: { app_id: appUuid, fields: { title: 'Habit' } } });
   assert.equal(result.isError, true); assert.match(result.content[0].text, /editable draft/); assert.doesNotMatch(result.content[0].text, /ad_live_/);
+});
+
+const freeCalls = [
+  ['keyword_difficulty', { keyword: 'habit & focus', platform: 'android', country: 'de' }, '/public/keyword-difficulty/check?keyword=habit+%26+focus&platform=android&country=de'],
+  ['find_app', { query: 'habit tracker', country: 'GB' }, '/public/aso-score/search?platform=ios&country=gb&q=habit+tracker'],
+  ['listing_score', { store_id: '389801252' }, '/public/aso-score/389801252?platform=ios'],
+  ['listing_score', { store_id: 'com.example.app' }, '/public/aso-score/com.example.app?platform=android'],
+  ['check_keyword_rank', { keyword: 'habit tracker', store_id: '389801252', country: 'us' }, '/public/rank-check?platform=ios&country=us&keyword=habit+tracker&storeId=389801252'],
+  ['keyword_suggestions', { seed: 'habit', platform: 'android' }, '/public/keyword-suggestions?platform=android&country=us&seed=habit'],
+  ['check_app_name', { name: 'Folio Notes' }, '/public/name-check?platform=ios&country=us&name=Folio+Notes'],
+  ['competitor_keywords', { store_id: 'com.example.app', platform: 'android' }, '/public/competitor-keywords?platform=android&country=us&storeId=com.example.app'],
+];
+for (const [name, args, url] of freeCalls) test(`keyless ${name} reads the public lookup without credentials`, async t => {
+  const { client, requests } = await fixture(t, null, { APPDRIFT_API_KEY: '' });
+  const result = await client.callTool({ name, arguments: args });
+  assert.notEqual(result.isError, true);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].method, 'GET'); assert.equal(requests[0].url, url);
+  assert.equal(requests[0].auth, undefined);
+  assert.match(requests[0].agent, /^appdrift-mcp\/\d+\.\d+\.\d+$/);
+});
+
+test('without a key only the free read-only lookups are advertised, and account tools explain what is missing', async t => {
+  const { client, requests, stderr } = await fixture(t, null, { APPDRIFT_API_KEY: '' });
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_app_name', 'check_keyword_rank', 'competitor_keywords', 'find_app', 'keyword_difficulty', 'keyword_suggestions', 'listing_score']);
+  for (const tool of tools) { assert.equal(tool.annotations.readOnlyHint, true, tool.name); assert.equal(tool.annotations.destructiveHint, false, tool.name); }
+  for (const name of ['account_status', 'list_apps', 'generate_metadata']) {
+    const result = await client.callTool({ name, arguments: name === 'generate_metadata' ? { app_name: 'Habit', app_description: 'A daily habit tracker with reminders.' } : {} });
+    assert.equal(result.isError, true); assert.match(result.content[0].text, /needs an AppDrift account/);
+  }
+  assert.equal((await client.callTool({ name: 'unknown_tool', arguments: {} })).isError, true);
+  assert.equal(requests.length, 0);
+  assert.match(stderr(), /free store lookups only/);
+});
+
+test('free lookups reject malformed input before any request and explain the public budget on 429', async t => {
+  const { client, requests } = await fixture(t, (_req, res) => { res.writeHead(429, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'rate' })); }, { APPDRIFT_API_KEY: '' });
+  const invalid = [
+    ['listing_score', { store_id: '../v1/me' }], ['listing_score', { store_id: 'a b' }], ['listing_score', {}],
+    ['check_keyword_rank', { keyword: 'x'.repeat(51), store_id: '1' }], ['check_keyword_rank', { keyword: 'habit' }],
+    ['find_app', { query: 'a' }], ['keyword_suggestions', { seed: 'habit', country: 'usa' }], ['check_app_name', { name: 'x'.repeat(51) }],
+    ['competitor_keywords', { store_id: '1', extra: true }],
+  ];
+  for (const [name, args] of invalid) assert.equal((await client.callTool({ name, arguments: args })).isError, true, `${name} ${JSON.stringify(args)}`);
+  assert.equal(requests.length, 0);
+  const limited = await client.callTool({ name: 'find_app', arguments: { query: 'habit' } });
+  assert.equal(limited.isError, true); assert.match(limited.content[0].text, /free lookup budget/);
+});
+
+test('with a key the free lookups stay available and keyword_difficulty keeps the account route', async t => {
+  const { client, requests } = await fixture(t);
+  await client.callTool({ name: 'find_app', arguments: { query: 'habit' } });
+  await client.callTool({ name: 'keyword_difficulty', arguments: { keyword: 'habit' } });
+  assert.deepEqual(requests.map(call => call.url), ['/public/aso-score/search?platform=ios&country=us&q=habit', '/v1/keyword-difficulty?keyword=habit&platform=ios&country=us']);
 });

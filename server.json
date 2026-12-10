@@ -2,22 +2,22 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.blaze-apps/appdrift",
   "title": "AppDrift",
-  "description": "Read app-store keyword observations and prepare reviewable listing drafts. AI actions use tokens.",
-  "version": "0.2.1",
+  "description": "Free App Store and Google Play keyword lookups; a key adds account tools and AI drafts.",
+  "version": "0.4.0",
   "websiteUrl": "https://appdrift.co/docs/mcp",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "appdrift-mcp",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "APPDRIFT_API_KEY",
-          "description": "API key from the AppDrift Developers dashboard. API access requires a paid plan.",
-          "isRequired": true,
+          "description": "Optional. Without it the free store lookups run. A key from the AppDrift Developers dashboard (paid plans) adds account tools and AI drafts.",
+          "isRequired": false,
           "isSecret": true,
           "format": "string"
         }
