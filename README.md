@@ -1,5 +1,7 @@
 # AppDrift MCP Server
 
+AppDrift is operated by [Blaze Apps LLC](https://appdrift.co/about).
+
 App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
 
 ## Hosted MCP and Claude plugin

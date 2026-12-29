@@ -1,5 +1,7 @@
 # AppDrift ASO
 
+AppDrift is operated by [Blaze Apps LLC](https://appdrift.co/about).
+
 Check keyword positions, explore store search suggestions, audit a public listing and check name matches on the App Store or Google Play.
 
 ```
