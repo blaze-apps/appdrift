@@ -159,3 +159,7 @@ Within a source checkout, run `npm ci`, `npm test` and `npm run verify:package`.
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Walkthrough
+
+[Watch the MCP client walkthrough](https://raw.githubusercontent.com/blaze-apps/appdrift/main/demo/appdrift-aso-1.0.mp4) (72 seconds). Five examples use captured public tool responses. The last three show expected behavior outside the scope of this connector.
