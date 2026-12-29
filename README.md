@@ -2,9 +2,27 @@
 
 App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
 
+## Hosted MCP and Claude plugin
+
+Paste `https://mcp.appdrift.co/mcp` into an MCP client that supports Streamable HTTP and no authentication. In Claude use a custom connector. In ChatGPT use a custom app where developer mode is available. No local installation or AppDrift account is required. [Setup and limits](https://appdrift.co/docs/mcp#remote) · [Privacy](https://appdrift.co/privacy).
+
+For the four workflows in Claude Code, install the plugin once:
+
+```
+/plugin install appdrift-aso --marketplace blaze-apps/appdrift
+```
+
+Alternatively, run `/plugin marketplace add blaze-apps/appdrift` followed by `/plugin install appdrift-aso@appdrift`. To connect just the tools, use `claude mcp add --transport http appdrift https://mcp.appdrift.co/mcp`. Choose one installation to avoid duplicate tools.
+
+Try “Compare Duolingo (570060128 and com.duolingo) for language learning in the US on both stores. Show search depth and when each result was observed.”
+
+The hosted server offers seven read-only tools. Find an app, check keyword rank, read suggestions, estimate difficulty, sample competitor keywords, review a public listing or check an app name. These requests send lookup inputs to AppDrift and may reach the stores. Send only public data. Never include credentials. Requests share limits. Check timestamps for cached results. No account access, screenshot generation or publishing is available over HTTP.
+
+## Local client
+
 This package is a small local **stdio** client for the [AppDrift API](https://appdrift.co/docs/mcp). It requires **Node.js 22 or later**.
 
-## Install
+### Install locally
 
 Choose one client. You need Node.js 22 or newer. Queries go to AppDrift. The seven public lookups run without a key.
 

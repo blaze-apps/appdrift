@@ -27,5 +27,11 @@
   "repository": {
     "url": "https://github.com/blaze-apps/appdrift",
     "source": "github"
-  }
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.appdrift.co/mcp"
+    }
+  ]
 }

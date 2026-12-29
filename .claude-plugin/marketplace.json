@@ -1,0 +1,15 @@
+{
+  "name": "appdrift",
+  "owner": {
+    "name": "AppDrift",
+    "email": "support@appdrift.co"
+  },
+  "plugins": [
+    {
+      "name": "appdrift-aso",
+      "source": "./",
+      "description": "Research public App Store and Google Play data with four workflows and seven read-only tools."
+    }
+  ],
+  "description": "Public store research workflows and MCP tools by AppDrift."
+}
