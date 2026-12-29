@@ -1,10 +1,38 @@
 # AppDrift MCP Server
 
-App Store and Google Play lookups for Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
+App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
 
 This package is a small local **stdio** client for the [AppDrift API](https://appdrift.co/docs/mcp). It requires **Node.js 22 or later**.
 
 ## Install
+
+Choose one client. You need Node.js 22 or newer. Queries go to AppDrift. The seven public lookups run without a key.
+
+### Claude Code
+
+```sh
+claude mcp add --transport stdio appdrift -- npx -y appdrift-mcp@0.4.0
+claude mcp list
+```
+
+### Codex
+
+```sh
+codex mcp add appdrift -- npx -y appdrift-mcp@0.4.0
+codex mcp list
+```
+
+### Compare the same keyword in two stores
+
+Open a new session and try this prompt.
+
+> Check the US rank for “language learning” with AppDrift on iOS (570060128) and Android (com.duolingo). Show the top two apps, search depth and cache time for each store.
+
+[See a dated result](https://appdrift.co/mcp#compare-ranks) or use the [rank check skill](skills/appdrift-rank-check/SKILL.md) for repeat checks. Store searches may be cached for up to 72 hours. A missing rank only means the app was absent from the results inspected.
+
+[Client setup and the tool list](https://appdrift.co/docs/mcp#terminal) · [npm package](https://www.npmjs.com/package/appdrift-mcp)
+
+### Claude Desktop, Cursor and other JSON clients
 
 Free lookups, no account and no key:
 
@@ -19,7 +47,7 @@ Free lookups, no account and no key:
 }
 ```
 
-Restart the client and ask, for example, "find my app on the App Store and check where it ranks for three keywords I should care about". The free lookups are live store searches behind a shared public budget: about 20 lookups per 15 minutes per network, and 15 an hour for `competitor_keywords`.
+Restart the client and ask, for example, "find my app on the App Store and check where it ranks for three keywords I should care about". The free lookups share a public budget: about 20 lookups per 15 minutes per network, and 15 an hour for `competitor_keywords`.
 
 With an account, add your key:
 

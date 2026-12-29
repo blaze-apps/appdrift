@@ -1,0 +1,4 @@
+interface:
+  display_name: "AppDrift Rank Check"
+  short_description: "Compare keyword ranks across iOS and Android"
+  default_prompt: "Use $appdrift-rank-check to compare a keyword on the US App Store and Google Play."
