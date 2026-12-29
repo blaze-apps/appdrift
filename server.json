@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.blaze-apps/appdrift",
   "title": "AppDrift",
-  "description": "Free App Store and Google Play keyword lookups; a key adds account tools and AI drafts.",
-  "version": "0.4.0",
+  "description": "App Store and Google Play research over HTTP. Local npm client adds optional workspace tools.",
+  "version": "0.4.1",
   "websiteUrl": "https://appdrift.co/docs/mcp",
   "packages": [
     {

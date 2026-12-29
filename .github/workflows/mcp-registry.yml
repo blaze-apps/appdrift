@@ -1,0 +1,25 @@
+name: Publish MCP Registry metadata
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'blaze-apps/appdrift' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the release manifest at this commit
+        run: |
+          curl --fail --silent --show-error --retry 3 -o server.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/server.json"
+          jq -e '.name == "io.github.blaze-apps/appdrift" and .remotes[0].url == "https://mcp.appdrift.co/mcp"' server.json
+      - name: Install the pinned publisher
+        run: |
+          curl -fsSL --retry 3 -o publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.57/mcp-publisher_linux_amd64.tar.gz
+          echo 'c007e0a40e2d147930cdfaa59183643c8107918a84bf11654fc965901a46530a  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+      - name: Publish with a short-lived GitHub identity
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
