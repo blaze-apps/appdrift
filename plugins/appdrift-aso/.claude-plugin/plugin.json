@@ -1,7 +1,7 @@
 {
   "name": "appdrift-aso",
   "displayName": "AppDrift ASO",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Check keyword ranks, compare store suggestions, review a listing and check a proposed app name on the App Store and Google Play.",
   "author": {
     "name": "AppDrift",
