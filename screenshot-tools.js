@@ -1,0 +1,18 @@
+const uuid = { type: "string", format: "uuid" };
+const localPath = { type: "string", minLength: 1, maxLength: 4096 };
+const schema = (properties, required = []) => ({ type: "object", additionalProperties: false, properties, required });
+const annotations = (readOnlyHint = false) => ({ readOnlyHint, destructiveHint: false, idempotentHint: readOnlyHint, openWorldHint: true });
+export const SCREENSHOT_TOOLS = [
+  { name: "screenshot_options", description: "List supported AppDrift screenshot styles, portrait export sizes, setup requirements and limits. No account required.", inputSchema: schema({}), annotations: annotations(true) },
+  { name: "create_screenshot_project", description: "Upload 3–8 real portrait PNG/JPEG captures and save an editable AppDrift screenshot campaign. Needs an AppDrift API key on an eligible paid plan. No AI tokens: your agent supplies the captions. Use a fresh UUID request_id for each project; retry identical inputs with the same UUID after a lost response. Images go to your AppDrift workspace, never to an AI model. Each file must be <=3 MiB. This does not capture a simulator or publish to a store.",
+    inputSchema: schema({ request_id: uuid, name: { type: "string", minLength: 1, maxLength: 100 }, platform: { type: "string", enum: ["ios", "android"] },
+      language: { type: "string", maxLength: 10, pattern: "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$", default: "en-US" },
+      style: { type: "string", enum: ["editorial", "bold", "minimal"], default: "editorial" }, brand_color: { type: "string", pattern: "^#[a-fA-F0-9]{6}$", default: "#647454" },
+      slides: { type: "array", minItems: 3, maxItems: 8, items: schema({ image_path: localPath, headline: { type: "string", minLength: 1, maxLength: 56 }, caption: { type: "string", maxLength: 120 }, layout: { type: "string", enum: ["hero", "centered", "split", "inset", "poster", "offset"] } }, ["image_path", "headline"]) },
+    }, ["request_id", "name", "platform", "slides"]), annotations: annotations() },
+  { name: "list_screenshot_projects", description: "List up to 100 recent screenshot campaigns created through MCP in your AppDrift workspace. No AI tokens.", inputSchema: schema({}), annotations: annotations(true) },
+  { name: "preview_screenshot_project", description: "Render one screen from a saved MCP screenshot project and return a 480px preview image. Uses the same renderer as the editor. Local Chromium must be installed with npx -y https://appdrift.co/downloads/appdrift-mcp-0.5.0.tgz --install-browser. No AI tokens.",
+    inputSchema: schema({ project_id: uuid, slide: { type: "integer", minimum: 1, maximum: 8, default: 1 }, device: { type: "string", enum: ["iphone_16_pro_max", "iphone_14_plus", "google_play_phone"] } }, ["project_id"]), annotations: annotations(true) },
+  { name: "export_screenshot_project", description: "Export a saved MCP screenshot project as opaque RGB PNGs to a new subfolder of an absolute local output_directory. Existing files are never overwritten. Supports iPhone 6.9/6.5 and Google Play phone portrait sizes. Renders current saved source-language designs, including editor changes. Needs local Chromium (npx -y https://appdrift.co/downloads/appdrift-mcp-0.5.0.tgz --install-browser). Records completed export only after files are written. No AI tokens; never publishes to a store.",
+    inputSchema: schema({ project_id: uuid, output_directory: localPath, devices: { type: "array", minItems: 1, maxItems: 2, uniqueItems: true, items: { type: "string", enum: ["iphone_16_pro_max", "iphone_14_plus", "google_play_phone"] } } }, ["project_id", "output_directory"]), annotations: annotations() },
+];

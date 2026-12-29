@@ -2,7 +2,7 @@
 export class PublicError extends Error {}
 
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 export const KEY_REQUIRED = "This tool needs an AppDrift account. Set APPDRIFT_API_KEY (create one at https://appdrift.co/dashboard/developers); the free tools work without it.";
 
 // Without a key the client is keyless: it sends no credentials and reaches only
@@ -29,6 +29,7 @@ export function createApiClient(env) {
   const apiBase = base.href.replace(/\/+$/, "");
   const call = async (path, init = {}) => {
     if (!key && !path.startsWith("/public/")) throw new PublicError(KEY_REQUIRED);
+    const maxResponseBytes = /^\/v1\/screenshots\/projects\/[a-f0-9-]+\/assets\/\d+$/.test(path) ? 6 * 1024 * 1024 : MAX_RESPONSE_BYTES;
     const mutation = init.method === "POST";
     const uncertain = mutation ? " The action may have completed; check your token balance or draft before retrying." : " Try again later.";
     try {
@@ -52,9 +53,9 @@ export function createApiClient(env) {
             const { done, value } = await reader.read();
             if (done) break;
             size += value.length;
-            if (size > MAX_RESPONSE_BYTES) {
+            if (size > maxResponseBytes) {
               await reader.cancel();
-              throw new PublicError(`The API response exceeded the 2 MB limit.${uncertain}`);
+              throw new PublicError(`The API response exceeded the ${maxResponseBytes / 1024 / 1024} MB limit.${uncertain}`);
             }
             chunks.push(Buffer.from(value));
           }

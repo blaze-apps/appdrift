@@ -1,0 +1,31 @@
+{
+  "styles": [
+    "editorial",
+    "bold",
+    "minimal"
+  ],
+  "devices": [
+    {
+      "id": "iphone_16_pro_max",
+      "name": "iPhone 6.9 inch",
+      "platform": "ios",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "id": "iphone_14_plus",
+      "name": "iPhone 6.5 inch",
+      "platform": "ios",
+      "width": 1284,
+      "height": 2778
+    },
+    {
+      "id": "google_play_phone",
+      "name": "Google Play phone",
+      "platform": "android",
+      "width": 1080,
+      "height": 1920
+    }
+  ],
+  "specsCheckedAt": "2026-09-24"
+}

@@ -51,7 +51,7 @@ for (const [name, args, method, url] of calls) test(`real stdio ${name} forwards
 
 test('advertised tools distinguish reads, paid actions and draft overwrite', async t => {
   const { client } = await fixture(t); const { tools } = await client.listTools();
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 21);
   assert.equal(tools.find(x => x.name === 'account_status').annotations.readOnlyHint, true);
   assert.equal(tools.find(x => x.name === 'generate_metadata').annotations.readOnlyHint, false);
   assert.equal(tools.find(x => x.name === 'apply_optimization').annotations.destructiveHint, true);
@@ -140,7 +140,7 @@ for (const [name, args, url] of freeCalls) test(`keyless ${name} reads the publi
 test('without a key only the free read-only lookups are advertised, and account tools explain what is missing', async t => {
   const { client, requests, stderr } = await fixture(t, null, { APPDRIFT_API_KEY: '' });
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_app_name', 'check_keyword_rank', 'competitor_keywords', 'find_app', 'keyword_difficulty', 'keyword_suggestions', 'listing_score']);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_app_name', 'check_keyword_rank', 'competitor_keywords', 'find_app', 'keyword_difficulty', 'keyword_suggestions', 'listing_score', 'screenshot_options']);
   for (const tool of tools) { assert.equal(tool.annotations.readOnlyHint, true, tool.name); assert.equal(tool.annotations.destructiveHint, false, tool.name); }
   for (const name of ['account_status', 'list_apps', 'generate_metadata']) {
     const result = await client.callTool({ name, arguments: name === 'generate_metadata' ? { app_name: 'Habit', app_description: 'A daily habit tracker with reminders.' } : {} });
@@ -170,4 +170,39 @@ test('with a key the free lookups stay available and keyword_difficulty keeps th
   await client.callTool({ name: 'find_app', arguments: { query: 'habit' } });
   await client.callTool({ name: 'keyword_difficulty', arguments: { keyword: 'habit' } });
   assert.deepEqual(requests.map(call => call.url), ['/public/aso-score/search?platform=ios&country=us&q=habit', '/v1/keyword-difficulty?keyword=habit&platform=ios&country=us']);
+});
+
+test('screenshot options need no account or network request', async t => {
+  const { client, requests } = await fixture(t, null, { APPDRIFT_API_KEY: '' });
+  const result = await client.callTool({ name: 'screenshot_options', arguments: {} });
+  assert.notEqual(result.isError, true);
+  const data = JSON.parse(result.content[0].text);
+  assert.deepEqual(data.devices.map(x => [x.width, x.height]), [[1320,2868],[1284,2778],[1080,1920]]);
+  assert.match(data.setup, /0\.5\.0\.tgz --install-browser/); assert.equal(requests.length, 0);
+});
+
+test('screenshot create forwards validated capture bytes once and returns the saved editor link', async t => {
+  const imagePath = fileURLToPath(new URL('./fixtures/capture.png', import.meta.url));
+  const { client, requests } = await fixture(t, (_req, res, call) => {
+    assert.equal(call.url, '/v1/screenshots/projects');
+    assert.equal(call.body.request_id, appUuid);
+    for (const slide of call.body.slides) {
+      assert.equal(slide.image_path, undefined);
+      assert.equal(Buffer.from(slide.image_base64, 'base64').toString('hex', 0, 8), '89504e470d0a1a0a');
+    }
+    res.writeHead(201, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ data: { project: { id: appUuid, name: 'Fixture' }, replayed: false } }));
+  });
+  const result = await client.callTool({ name: 'create_screenshot_project', arguments: { request_id: appUuid, name: 'Fixture', platform: 'ios', slides: ['One','Two','Three'].map(headline => ({ image_path: imagePath, headline })) } });
+  assert.notEqual(result.isError, true); assert.equal(requests.length, 1);
+  assert.equal(JSON.parse(result.content[0].text).editor_url, `https://appdrift.co/dashboard/screenshot-generator/editor?project=${appUuid}`);
+});
+
+test('screenshot create rejects invalid capture paths and bytes before upload', async t => {
+  const { client, requests } = await fixture(t);
+  for (const image_path of ['relative.png', fileURLToPath(new URL('../package.json', import.meta.url))]) {
+    const result = await client.callTool({ name: 'create_screenshot_project', arguments: { request_id: appUuid, name: 'Fixture', platform: 'ios', slides: ['One','Two','Three'].map(headline => ({ image_path, headline })) } });
+    assert.equal(result.isError, true);
+  }
+  assert.equal(requests.length, 0);
 });

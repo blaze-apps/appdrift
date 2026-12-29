@@ -6,7 +6,7 @@ App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor
 
 ## Hosted MCP and Claude plugin
 
-Paste `https://mcp.appdrift.co/mcp` into an MCP client that supports Streamable HTTP and no authentication. In Claude use a custom connector. In ChatGPT use a custom app where developer mode is available. No local installation or AppDrift account is required. [Setup and limits](https://appdrift.co/docs/mcp#remote) · [Privacy](https://appdrift.co/privacy).
+Paste `https://mcp.appdrift.co/mcp` into an MCP client that supports Streamable HTTP and no authentication. In Claude, [connect AppDrift](https://claude.ai/directory/appdrift) or [install the plugin with four workflows](https://claude.ai/customize/plugins/id/0148d570-b7f2-4940-b175-0c9bce37fd3b%40anthropic-plugin-directory?via=directory). In ChatGPT use a custom app where developer mode is available. No local installation or AppDrift account is required. [Setup and limits](https://appdrift.co/docs/mcp#remote) · [Privacy](https://appdrift.co/privacy).
 
 For the four workflows in Claude Code, install the plugin once:
 
@@ -31,14 +31,14 @@ Choose one client. You need Node.js 22 or newer. Queries go to AppDrift. The sev
 ### Claude Code
 
 ```sh
-claude mcp add --transport stdio appdrift -- npx -y appdrift-mcp@0.4.0
+claude mcp add --transport stdio appdrift -- npx -y appdrift-mcp@0.5.0
 claude mcp list
 ```
 
 ### Codex
 
 ```sh
-codex mcp add appdrift -- npx -y appdrift-mcp@0.4.0
+codex mcp add appdrift -- npx -y appdrift-mcp@0.5.0
 codex mcp list
 ```
 
@@ -90,7 +90,35 @@ With an account, add your key:
 
 On the first run, `npx` downloads the package and its dependencies. If the client cannot find `npx`, use its absolute local executable path.
 
-**Without the npm registry:** AppDrift also hosts this version as an archive. Use `https://appdrift.co/downloads/appdrift-mcp-0.4.0.tgz` in `args` in place of `appdrift-mcp`, and check it against its [SHA-256 checksum](https://appdrift.co/downloads/appdrift-mcp-0.4.0.tgz.sha256). The archive includes the complete wrapper; `npx` still downloads its two runtime dependencies from the npm registry.
+**Without the npm registry:** AppDrift also hosts this version as an archive. Use `https://appdrift.co/downloads/appdrift-mcp-0.5.0.tgz` in `args` in place of `appdrift-mcp`, and check it against its [SHA-256 checksum](https://appdrift.co/downloads/appdrift-mcp-0.5.0.tgz.sha256). The archive includes the complete wrapper; `npx` still downloads its two runtime dependencies from the npm registry.
+
+## Screenshot creation, preview and export
+
+Version 0.5.0 adds screenshot projects. Install the local browser once for previews and exports.
+
+```sh
+npx -y appdrift-mcp@0.5.0 --install-browser
+```
+
+On Linux, Chromium also needs its standard system libraries (`npx playwright@1.64.1 install-deps chromium`). The browser runs on the machine hosting this MCP server. Its renderer uses bundled fonts and device artwork and blocks external network requests.
+
+Ask your agent: "Use these three local PNG captures to create an iOS screenshot project in AppDrift. Write short, factual captions, preview every screen, then export iPhone 6.9 and 6.5 inch PNGs to my chosen folder."
+
+| Tool | Result |
+| --- | --- |
+| `screenshot_options` | Supported styles, export sizes and setup. No account required. |
+| `create_screenshot_project` | Upload 3–8 captures with agent-supplied headlines/captions and save a native, editable project. |
+| `list_screenshot_projects` | Up to 100 recent projects created through MCP. |
+| `preview_screenshot_project` | One 480px image for the agent to inspect. |
+| `export_screenshot_project` | Current source-language designs as opaque RGB PNGs in a new local subfolder. |
+
+Screenshot account tools require an API key on an eligible paid plan, including Basic. They consume **no AppDrift AI tokens** because your agent supplies the copy. Captures and captions are uploaded to your AppDrift workspace. AppDrift does not send them to an AI provider in this flow; your MCP client has its own data handling policy.
+
+Use absolute PNG/JPEG file paths. Each image must be portrait, at least 200px wide, at most 4096px per side, 12 megapixels and 3 MiB. The whole campaign is limited to 48 megapixels. Supply 3–8 slides, each with a headline (up to 56 characters) and optional caption (up to 120). Styles are `editorial`, `bold` and `minimal`; `brand_color` accepts a hex color. A fresh UUID `request_id` identifies the creation: after a timeout, retry the **same input and UUID** to retrieve the saved project without duplicating it. Changing the input requires a new UUID.
+
+Initial export presets are iPhone 6.9 inch (1320×2868), iPhone 6.5 inch (1284×2778) and Google Play phone (1080×1920). Projects can be edited in the normal AppDrift editor using the returned link. MCP exports read the source language and canonical device designs; use the editor for translations, other devices and advanced artwork. It does not capture your simulator, select premium templates or upload to stores. Uploaded artwork must remain PNG/JPEG and within the size limits after editor changes.
+
+Exports create a fresh subfolder and never overwrite existing files. An `export.json` manifest records the files and receipt. If receipt confirmation fails, the files are still usable; the tool reports that explicitly. A failed render may leave partial files but records no completed export. Review each image before uploading it to a store. This is a new release; its automated checks are not a long-term reliability claim.
 
 ## App identifiers
 

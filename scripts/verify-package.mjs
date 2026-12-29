@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
-import { mkdtemp, mkdir, readFile, writeFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm, stat, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,8 @@ let http;
 try {
   const packed = await run("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", output]);
   const [manifest] = JSON.parse(packed.stdout);
-  const expectedFiles = ["LICENSE", "README.md", "api.js", "index.js", "npm-shrinkwrap.json", "package.json", "server.json", "tools.js"];
+  const runtimeFiles = (await readdir(path.join(root, "runtime"), { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => path.relative(root, path.join(entry.parentPath, entry.name)));
+  const expectedFiles = ["LICENSE", "README.md", "api.js", "index.js", "npm-shrinkwrap.json", "package.json", "server.json", "tools.js", "screenshot-tools.js", "screenshots.js", ...runtimeFiles];
   assert.deepEqual(manifest.files.map(file => file.path).sort(), expectedFiles.sort(), "package contains only the reviewed wrapper and locked runtime dependencies");
   const archive = path.join(output, manifest.filename);
   const bytes = await readFile(archive);
@@ -36,6 +37,7 @@ try {
   const entries = (await run("tar", ["-tzf", archive])).stdout.trim().split("\n");
   for (const entry of entries) {
     assert.ok(entry.startsWith("package/") && !entry.includes(".."));
+    if (!/\.(?:js|json|md|txt|html|css)$|LICENSE|CREDITS/.test(entry)) continue;
     const content = (await run("tar", ["-xOzf", archive, entry])).stdout;
     assert.doesNotMatch(content, /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|ad_live_(?!your_key_here)[A-Za-z0-9]{12,}|\/Users\/|\/private\/tmp\//, `no credentials or private filesystem locations in ${entry}`);
   }
@@ -70,7 +72,7 @@ try {
   }
   const executable = path.join(clean, "node_modules", ".bin", "appdrift-mcp");
   assert.ok((await stat(executable)).mode & 0o111, "installed binary is executable");
-  const integration = await run(process.execPath, ["--test", "tests/integration.test.mjs"], { env: { ...process.env, APPDRIFT_TEST_ENTRY: executable } });
+  const integration = await run(process.execPath, ["--test", "tests/integration.test.mjs", "tests/screenshot-render.test.mjs"], { env: { ...process.env, APPDRIFT_TEST_ENTRY: executable } });
   const npxClient = new Client({ name: "appdrift-npx-installer-verifier", version: "1.0.0" });
   const npxTransport = new StdioClientTransport({
     command: "npx", args: ["--cache", path.join(clean, "fresh-npx-cache"), "-y", url],
@@ -80,7 +82,7 @@ try {
   npxTransport.stderr.on("data", chunk => { npxStderr += chunk; });
   try {
     await npxClient.connect(npxTransport, { timeout: 120000 });
-    assert.equal((await npxClient.listTools()).tools.length, 16);
+    assert.equal((await npxClient.listTools()).tools.length, 21);
     const result = await npxClient.callTool({ name: "account_status" });
     assert.notEqual(result.isError, true);
     assert.equal(JSON.parse(result.content[0].text).plan, "verification fixture");

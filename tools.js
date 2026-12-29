@@ -1,3 +1,4 @@
+import { SCREENSHOT_TOOLS } from "./screenshot-tools.js";
 export const TOOLS = [
   {
     name: "keyword_difficulty",
@@ -278,3 +279,6 @@ for (const tool of TOOLS) {
     openWorldHint: true,
   };
 }
+
+TOOLS.push(...SCREENSHOT_TOOLS);
+PUBLIC_TOOLS.add("screenshot_options");

@@ -1,0 +1,41 @@
+@font-face{font-family:'Inter';src:url('/fonts/inter-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Roboto';src:url('/fonts/roboto-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Roboto';src:url('/fonts/roboto-latin-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+@font-face{font-family:'Roboto';src:url('/fonts/roboto-latin-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Roboto';src:url('/fonts/roboto-latin-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:block}
+@font-face{font-family:'Montserrat';src:url('/fonts/montserrat-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Lato';src:url('/fonts/lato-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Lato';src:url('/fonts/lato-latin-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Lato';src:url('/fonts/lato-latin-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:block}
+@font-face{font-family:'Open Sans';src:url('/fonts/open-sans-latin-300-800.woff2') format('woff2');font-weight:300 800;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-800.woff2') format('woff2');font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:'Poppins';src:url('/fonts/poppins-latin-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:block}
+@font-face{font-family:'Raleway';src:url('/fonts/raleway-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Nunito';src:url('/fonts/nunito-latin-200-1000.woff2') format('woff2');font-weight:200 1000;font-style:normal;font-display:block}
+@font-face{font-family:'Quicksand';src:url('/fonts/quicksand-latin-300-700.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:block}
+@font-face{font-family:'DM Sans';src:url('/fonts/dm-sans-latin-100-1000.woff2') format('woff2');font-weight:100 1000;font-style:normal;font-display:block}
+@font-face{font-family:'Rubik';src:url('/fonts/rubik-latin-300-900.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:block}
+@font-face{font-family:'Work Sans';src:url('/fonts/work-sans-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Source Sans 3';src:url('/fonts/source-sans-3-latin-200-900.woff2') format('woff2');font-weight:200 900;font-style:normal;font-display:block}
+@font-face{font-family:'Manrope';src:url('/fonts/manrope-latin-200-800.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:block}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/plus-jakarta-sans-latin-200-800.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:block}
+@font-face{font-family:'Outfit';src:url('/fonts/outfit-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Figtree';src:url('/fonts/figtree-latin-300-900.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:block}
+@font-face{font-family:'Oswald';src:url('/fonts/oswald-latin-200-700.woff2') format('woff2');font-weight:200 700;font-style:normal;font-display:block}
+@font-face{font-family:'Archivo';src:url('/fonts/archivo-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'Bebas Neue';src:url('/fonts/bebas-neue-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Titan One';src:url('/fonts/titan-one-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Playfair Display';src:url('/fonts/playfair-display-latin-400-900.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:block}
+@font-face{font-family:'Merriweather';src:url('/fonts/merriweather-latin-300-900.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:block}
+@font-face{font-family:'Pacifico';src:url('/fonts/pacifico-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Permanent Marker';src:url('/fonts/permanent-marker-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Bricolage Grotesque';src:url('/fonts/bricolage-grotesque-latin-200-800.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:block}
+@font-face{font-family:'Fraunces';src:url('/fonts/fraunces-latin-100-900.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:'DM Mono';src:url('/fonts/dm-mono-latin-300.woff2') format('woff2');font-weight:300;font-style:normal;font-display:block}
+@font-face{font-family:'DM Mono';src:url('/fonts/dm-mono-latin-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'DM Mono';src:url('/fonts/dm-mono-latin-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+:root{--font-inter: 'Inter';--font-roboto: 'Roboto';--font-montserrat: 'Montserrat';--font-lato: 'Lato';--font-opensans: 'Open Sans';--font-poppins: 'Poppins';--font-raleway: 'Raleway';--font-nunito: 'Nunito';--font-quicksand: 'Quicksand';--font-dmsans: 'DM Sans';--font-rubik: 'Rubik';--font-worksans: 'Work Sans';--font-sourcesans: 'Source Sans 3';--font-manrope: 'Manrope';--font-plusjakarta: 'Plus Jakarta Sans';--font-outfit: 'Outfit';--font-figtree: 'Figtree';--font-oswald: 'Oswald';--font-archivo: 'Archivo';--font-bebasneue: 'Bebas Neue';--font-titanone: 'Titan One';--font-playfair: 'Playfair Display';--font-merriweather: 'Merriweather';--font-pacifico: 'Pacifico';--font-permanentmarker: 'Permanent Marker';--font-bricolage: 'Bricolage Grotesque';--font-fraunces: 'Fraunces';--font-dmmono: 'DM Mono'}

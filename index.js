@@ -6,6 +6,15 @@ import Ajv from "ajv";
 import { createApiClient, KEY_REQUIRED, PublicError, VERSION } from "./api.js";
 import { PUBLIC_TOOLS, TOOLS } from "./tools.js";
 
+if (process.argv.includes("--install-browser")) {
+  const { spawnSync } = await import("node:child_process");
+  const { createRequire } = await import("node:module");
+  const path = await import("node:path");
+  const require = createRequire(import.meta.url);
+  const cli = path.join(path.dirname(require.resolve("playwright/package.json")), "cli.js");
+  const result = spawnSync(process.execPath, [cli, "install", "chromium"], { stdio: "inherit", env: { ...process.env, PLAYWRIGHT_SKIP_BROWSER_GC: "1" } });
+  process.exit(result.status ?? 1);
+}
 let callApi;
 try {
   callApi = createApiClient(process.env);
@@ -39,6 +48,11 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (!validate) throw new PublicError(callApi.keyless && TOOLS.some((tool) => tool.name === name) ? KEY_REQUIRED : "Unknown tool. Call tools/list for supported tools.");
     if (!validate(args)) throw new PublicError(`Invalid arguments for ${name}. Check the required fields, types and limits in its input schema.`);
     let data;
+    if (["screenshot_options", "create_screenshot_project", "list_screenshot_projects", "preview_screenshot_project", "export_screenshot_project"].includes(name)) {
+      const { callScreenshotTool } = await import("./screenshots.js");
+      data = await callScreenshotTool(name, args, callApi);
+      return data?.content ? data : { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+    }
     switch (name) {
       case "keyword_difficulty": {
         const q = new URLSearchParams({
