@@ -1,5 +1,7 @@
 # AppDrift MCP Server
 
+[![blaze-apps/appdrift MCP server](https://glama.ai/mcp/servers/blaze-apps/appdrift/badges/score.svg)](https://glama.ai/mcp/servers/blaze-apps/appdrift)
+
 AppDrift is operated by [Blaze Apps LLC](https://appdrift.co/about).
 
 App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor or another MCP client. Without an account it checks where an app ranks for a keyword, reads the stores' own search autocomplete, scores a listing and tests an app name. With an AppDrift API key it also reads your tracked keywords and action plan, generates or translates listing copy and applies accepted fields to an editable AppDrift draft. Nothing here publishes to Apple or Google.
@@ -8,10 +10,13 @@ App Store and Google Play lookups for Claude Code, Codex, Claude Desktop, Cursor
 
 Paste `https://mcp.appdrift.co/mcp` into an MCP client that supports Streamable HTTP and no authentication. In Claude, [connect AppDrift](https://claude.ai/directory/appdrift) or [install the plugin with four workflows](https://claude.ai/customize/plugins/id/0148d570-b7f2-4940-b175-0c9bce37fd3b%40anthropic-plugin-directory?via=directory). In ChatGPT use a custom app where developer mode is available. No local installation or AppDrift account is required. [Setup and limits](https://appdrift.co/docs/mcp#remote) · [Privacy](https://appdrift.co/privacy).
 
+**First check** — Ask “Use AppDrift to check US ranks for language learning on iOS (570060128) and Android (com.duolingo), one store at a time. Report the rank, depth and time for each. If a store is busy, give its retry time.” [Walkthrough](https://appdrift.co/docs/mcp#first-check)
+
 For the four workflows in Claude Code, install the plugin once:
 
 ```
-/plugin install appdrift-aso --marketplace blaze-apps/appdrift
+/plugin marketplace add blaze-apps/appdrift
+/plugin install appdrift-aso@appdrift
 ```
 
 Alternatively, run `/plugin marketplace add blaze-apps/appdrift` followed by `/plugin install appdrift-aso@appdrift`. To connect just the tools, use `claude mcp add --transport http appdrift https://mcp.appdrift.co/mcp`. Choose one installation to avoid duplicate tools.
