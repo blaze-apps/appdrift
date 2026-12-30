@@ -12,6 +12,17 @@ Paste `https://mcp.appdrift.co/mcp` into an MCP client that supports Streamable 
 
 **First check** — Ask “Use AppDrift to check US ranks for language learning on iOS (570060128) and Android (com.duolingo), one store at a time. Report the rank, depth and time for each. If a store is busy, give its retry time.” [Walkthrough](https://appdrift.co/docs/mcp#first-check)
 
+### Compare both stores from a terminal
+
+From this repository with Node.js 22 or newer, run the following commands. The script sends the four public inputs to AppDrift over HTTPS. It needs no API key.
+
+```sh
+npm ci --ignore-scripts
+node scripts/compare-ranks.mjs us "language learning" 570060128 com.duolingo
+```
+
+The JSON contains one row per store with the rank, depth and observation time. A missing rank stays null. An error keeps the other result and returns a nonzero exit code. Follow the retry time in the message. Use only public search terms.
+
 For the four workflows in Claude Code, install the plugin once:
 
 ```
