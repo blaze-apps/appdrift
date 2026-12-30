@@ -4,6 +4,24 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { pathToFileURL } from "node:url";
 
+export function reviewLink(row) {
+  const { status, platform, country, store_id, keyword } = row;
+  if (
+    !["found", "outside_sample"].includes(status) ||
+    !["ios", "android"].includes(platform) ||
+    !/^[a-z]{2}$/.test(country) ||
+    keyword.length < 2 ||
+    keyword.length > 50 ||
+    /[\p{Cc}\u202a-\u202e\u2066-\u2069\ufffd]/u.test(keyword) ||
+    (platform === "ios"
+      ? !/^[1-9]\d{0,11}$/.test(store_id)
+      : store_id.length > 150 || !/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(store_id))
+  )
+    return;
+  const fields = new URLSearchParams({ store: platform, country, id: store_id, keyword });
+  return "https://appdrift.co/tools/rank-checker?utm_source=appdrift_cli&utm_medium=referral#" + fields;
+}
+
 export async function compare(client, [country, keyword, ios, android, ...rest]) {
   if (
     !/^[a-z]{2}$/i.test(country ?? "") ||
@@ -61,7 +79,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const client = new Client({ name: "appdrift-rank-comparison", version: "0.1.0" }, { capabilities: {} });
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL("https://mcp.appdrift.co/mcp")));
-    const rows = await compare(client, process.argv.slice(2));
+    const review = process.argv[2] === "--review";
+    const rows = await compare(client, process.argv.slice(review ? 3 : 2));
+    if (review) for (const row of rows) row.review_url = reviewLink(row);
     console.log(JSON.stringify(rows, null, 2));
     if (rows.some((row) => row.status === "error")) process.exitCode = 1;
   } catch (e) {

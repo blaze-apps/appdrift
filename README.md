@@ -21,6 +21,8 @@ npm ci --ignore-scripts
 node scripts/compare-ranks.mjs us "language learning" 570060128 com.duolingo
 ```
 
+To review tracking, add `--review` before the country. The optional links open the rank checker for supported storefronts. The store ID and phrase stay in the link fragment. The page receives a generic CLI referral tag. Verify the inputs, press Check rank and choose whether to track. The command itself never starts tracking.
+
 The JSON contains one row per store with the rank, depth and observation time. A missing rank stays null. An error keeps the other result and returns a nonzero exit code. Follow the retry time in the message. Use only public search terms.
 
 For the four workflows in Claude Code, install the plugin once:

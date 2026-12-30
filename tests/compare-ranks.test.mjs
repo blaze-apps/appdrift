@@ -32,3 +32,25 @@ test("fails closed on malformed input and result", async () => {
   const rows = await compare({ callTool: async () => ({ structuredContent: { rank: 0 } }) }, args);
   assert.ok(rows.every((r) => r.status === "error"));
 });
+
+import { reviewLink } from "../scripts/compare-ranks.mjs";
+test("review keeps public inputs in the fragment and omits failed checks", () => {
+  const row = {
+    country: "tr",
+    platform: "ios",
+    store_id: "570060128",
+    keyword: "dil öğrenme & test",
+    status: "found",
+  };
+  const url = new URL(reviewLink(row));
+  assert.equal(url.searchParams.get("utm_source"), "appdrift_cli");
+  assert.equal(url.searchParams.has("keyword"), false);
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(url.hash.slice(1))), {
+    store: "ios",
+    country: "tr",
+    id: "570060128",
+    keyword: row.keyword,
+  });
+  assert.equal(reviewLink({ ...row, status: "error" }), undefined);
+  assert.equal(reviewLink({ ...row, keyword: "a".repeat(51) }), undefined);
+});
